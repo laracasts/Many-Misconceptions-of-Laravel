@@ -1,6 +1,7 @@
 <?php
 
 use App\Demo\MagicDemo;
+use App\Http\Controllers\PostController;
 use App\Http\Controllers\ResolveLogController;
 use Illuminate\Cache\Repository;
 use Illuminate\Support\Facades\Cache;
@@ -37,5 +38,7 @@ Route::get('/facade-test', function() {
 
     return Cache::get('episode2');
 });
+
+Route::resource('posts', PostController::class);
 
 Route::get('/resolve-trace', ResolveLogController::class);
