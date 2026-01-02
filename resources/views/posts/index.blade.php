@@ -9,7 +9,7 @@
                 </h2>
 
                 <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                    By Author Name Here
+                    By {{ $post->author->name }} ({{$post->author->posts_count}})
                 </p>
             </div>
         @endforeach
