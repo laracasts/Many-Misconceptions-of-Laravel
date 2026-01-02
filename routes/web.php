@@ -21,16 +21,21 @@ Route::get('/demo-static', function() {
 });
 
 Route::get('/facade-trace', function() {
-    Cache::put('demo', 'Laracasts', 60);
+        $facade = Cache::getFacadeRoot();
+        $container = app('cache');
+        $injected = app(\Illuminate\Cache\CacheManager::class);
 
-    $viaFacade = Cache::get('demo');
-    $repo = app(Repository::class);
-    $viaContainer = $repo->get('demo');
+        return [
+            'facade_obj_id' => spl_object_id($facade),
+            'app_obj_id' => spl_object_id($container),
+            'inject_obj_id' => spl_object_id($injected),
+        ];
+});
 
-    return [
-        'viaFacade' => $viaFacade,
-        'viaContainer' => $viaContainer,
-    ];
+Route::get('/facade-test', function() {
+    Cache::put('episode2', 'hello, world');
+
+    return Cache::get('episode2');
 });
 
 Route::get('/resolve-trace', ResolveLogController::class);
