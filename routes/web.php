@@ -5,6 +5,7 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\ResolveLogController;
 use App\Jobs\GenerateReport;
 use App\Models\Report;
+use App\Services\ApiClient;
 use App\Services\Reports\PDF;
 use Illuminate\Cache\Repository;
 use Illuminate\Http\Request;
@@ -26,8 +27,10 @@ Route::get('/demo-static', function() {
     return MagicDemo::anyStaticMethod('argument 16', 'argument 22', 'arguments asdf');
 });
 
-Route::get('/facade-trace', function() {
-        $facade = Cache::getFacadeRoot();
+Route::get('/facade-trace', function(ApiClient $client) {
+    // $client is the same as in facade-test    
+    
+    $facade = Cache::getFacadeRoot();
         $container = app('cache');
         $injected = app(\Illuminate\Cache\CacheManager::class);
 
@@ -38,7 +41,8 @@ Route::get('/facade-trace', function() {
         ];
 });
 
-Route::get('/facade-test', function() {
+Route::get('/facade-test', function(ApiClient $client) {
+    // $client is the same as in facade-trace 
     Cache::put('episode2', 'hello, world');
 
     return Cache::get('episode2');

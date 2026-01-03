@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Contracts\Logger;
 use App\Models\Author;
 use App\Models\Post;
 use Illuminate\Http\Request;
@@ -10,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 class PostController extends Controller
 {
+    public function __construct(public Logger $logger) {}
+
     public function index() {
 
         // DB::enableQueryLog();

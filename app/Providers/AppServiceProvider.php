@@ -2,6 +2,12 @@
 
 namespace App\Providers;
 
+use App\Contracts\Logger;
+use App\Http\Controllers\PostController;
+use App\Services\ApiClient;
+use App\Services\Billing\StripeGateway;
+use App\Services\Logging\DatabaseLogger;
+use App\Services\Logging\FileLogger;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +17,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->when(StripeGateway::class)
+            ->needs(Logger::class)
+            ->give(FileLogger::class);
+
+        $this->app->when(PostController::class)
+            ->needs(Logger::class)
+            ->give(DatabaseLogger::class);
+
+        $this->app->singleton(ApiClient::class);
     }
 
     /**
