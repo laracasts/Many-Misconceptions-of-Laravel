@@ -3,6 +3,7 @@
 use App\Demo\MagicDemo;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ResolveLogController;
+use App\Jobs\GenerateReport;
 use App\Models\Report;
 use App\Services\Reports\PDF;
 use Illuminate\Cache\Repository;
@@ -53,15 +54,7 @@ Route::post('/reports/generate', function (Request $request) {
         'type' => $request->input('type'),
     ]);
     
-    // This happens during the HTTP request
-    // User waits while this completes
-    $data = DB::table('orders')
-        ->whereBetween('created_at', [$report->start_date, $report->end_date])
-        ->get();
+    GenerateReport::dispatch($report);
     
-    $pdf = PDF::loadView('reports.template', ['data' => $data]);
-    $report->update(['file_path' => $pdf->save()]);
-    
-    // User finally gets a response after 8 seconds
     return response()->json(['report_id' => $report->id]);
 });
