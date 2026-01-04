@@ -6,6 +6,7 @@ use App\Domain\Money;
 use App\Domain\PostStatus;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ResolveLogController;
+use App\Http\Controllers\SecurityController;
 use App\Jobs\GenerateReport;
 use App\Models\Report;
 use App\Services\ApiClient;
@@ -90,3 +91,15 @@ Route::get('/demo-b', function() {
         'is_published' => $status === PostStatus::Published,
     ];
 });
+
+Route::prefix('/security')
+    ->controller(SecurityController::class)
+    ->group(function() {
+    Route::get('/csrf', 'create');
+    Route::post('/csrf', 'store')
+        ->name('security.store');
+    Route::get('/xss', 'xss');
+    Route::get('/hash/{valueToHash}', 'hash');
+    Route::get('/inject', 'inject');
+});
+
