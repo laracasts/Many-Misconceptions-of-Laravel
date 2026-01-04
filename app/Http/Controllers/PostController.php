@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\PublishPost;
 use App\Contracts\Logger;
+use App\Http\Requests\PublishPostRequest;
 use App\Models\Author;
 use App\Models\Post;
 use Illuminate\Http\Request;
@@ -32,39 +34,13 @@ class PostController extends Controller
         return view('posts.index', compact('posts'));
     }
 
-    public function store(Request $request)
+    public function store(PublishPostRequest $request, PublishPost $action)
     {
-        $data = $request->validate([
-            'title' => ['required', 'string', 'min:5', 'max:120'],
-            'body'  => ['required', 'string', 'min:20'],
-        ]);
-
-        $user = Auth::user();
-
-        if (! $user->is_author) {
-            abort(403, 'Only authors can publish posts.');
-        }
-
-        $alreadyUsed = Post::query()
-            ->where('author_id', $user->id)
-            ->where('title', $data['title'])
-            ->exists();
-
-        if ($alreadyUsed) {
-            return back()->withErrors([
-                'title' => 'You already used this title.',
-            ]);
-        }
-
-        $post = Post::create([
-            'title'     => $data['title'],
-            'body'      => $data['body'],
-            'author_id' => $user->id,
-            'status'    => 'published',
-        ]);
-
-        Log::info("Post published: {$post->id} by {$user->id}");
-
+        $post = $action->handle(
+            Auth::user(),
+            $request->validated()
+        );
+        
         return redirect("/posts/{$post->id}")
             ->with('success', 'Published!');
     }
