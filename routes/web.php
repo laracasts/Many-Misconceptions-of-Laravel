@@ -1,6 +1,9 @@
 <?php
 
 use App\Demo\MagicDemo;
+use App\Domain\BillingCalculator;
+use App\Domain\Money;
+use App\Domain\PostStatus;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ResolveLogController;
 use App\Jobs\GenerateReport;
@@ -12,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\Rules\Enum;
 
 Route::get('/', function () {
     return view('welcome');
@@ -61,4 +65,28 @@ Route::post('/reports/generate', function (Request $request) {
     GenerateReport::dispatch($report);
     
     return response()->json(['report_id' => $report->id]);
+});
+
+Route::get('/demo-a', function(BillingCalculator $calc) {
+    $monthly = new Money(2500);
+    $yearly = $calc->yearlyPrice($monthly);
+
+    return [
+        'monthly' => $monthly->formatted(),
+        'yearly' => $yearly->formatted(),
+    ];
+});
+
+Route::get('/demo-b', function() {
+    $data = request()->validate([
+        'status' => ['required', new Enum(PostStatus::class)],
+    ]);
+
+    $status = PostStatus::from($data['status']);
+
+    return [
+        'raw' => $data['status'],
+        'enum' => $status,
+        'is_published' => $status === PostStatus::Published,
+    ];
 });
