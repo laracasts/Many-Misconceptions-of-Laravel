@@ -92,14 +92,15 @@ Route::get('/demo-b', function() {
     ];
 });
 
-Route::prefix('/security')
+Route::middleware('throttle:5,1')
+    ->prefix('/security')
     ->controller(SecurityController::class)
     ->group(function() {
-    Route::get('/csrf', 'create');
-    Route::post('/csrf', 'store')
-        ->name('security.store');
-    Route::get('/xss', 'xss');
-    Route::get('/hash/{valueToHash}', 'hash');
-    Route::get('/inject', 'inject');
+        Route::get('/csrf', 'create');
+        Route::post('/csrf', 'store')
+            ->name('security.store');
+        Route::get('/xss', 'xss');
+        Route::get('/hash/{valueToHash}', 'hash');
+        Route::get('/inject', 'inject');
 });
 

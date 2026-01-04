@@ -23,13 +23,22 @@ class SecurityController extends Controller
     }
 
     public function hash($valueToHash) {
-        
+        $hashed = Hash::make($valueToHash);
+
+        return [
+            'value' => $valueToHash,
+            'hashed' => $hashed,
+            'result' => Hash::check($valueToHash, $hashed),
+        ];
     }
 
     public function inject(Request $request) {
         $search = $request->input('search');
 
-        $users = DB::select("SELECT * FROM users WHERE email = '$search'");
+        $users = DB::select(
+            "SELECT * FROM users WHERE email = ?",
+            [$search]
+        );
 
         return response()->json($users);
     }
