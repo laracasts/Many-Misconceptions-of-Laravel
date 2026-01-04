@@ -34,7 +34,6 @@ class PostController extends Controller
 
     public function store(Request $request)
     {
-        // validation inline
         $data = $request->validate([
             'title' => ['required', 'string', 'min:5', 'max:120'],
             'body'  => ['required', 'string', 'min:20'],
@@ -42,12 +41,10 @@ class PostController extends Controller
 
         $user = Auth::user();
 
-        // business rule inline
         if (! $user->is_author) {
             abort(403, 'Only authors can publish posts.');
         }
 
-        // more business rule inline
         $alreadyUsed = Post::query()
             ->where('author_id', $user->id)
             ->where('title', $data['title'])
@@ -59,7 +56,6 @@ class PostController extends Controller
             ]);
         }
 
-        // persistence inline
         $post = Post::create([
             'title'     => $data['title'],
             'body'      => $data['body'],
@@ -67,10 +63,8 @@ class PostController extends Controller
             'status'    => 'published',
         ]);
 
-        // side effects inline
         Log::info("Post published: {$post->id} by {$user->id}");
 
-        // response formatting inline
         return redirect("/posts/{$post->id}")
             ->with('success', 'Published!');
     }
