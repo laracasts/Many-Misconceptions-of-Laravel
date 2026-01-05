@@ -4,11 +4,14 @@ namespace App\Providers;
 
 use App\Contracts\Logger;
 use App\Http\Controllers\PostController;
+use App\Models\User;
 use App\Services\ApiClient;
 use App\Services\Billing\StripeGateway;
 use App\Services\Logging\DatabaseLogger;
 use App\Services\Logging\FileLogger;
+use Illuminate\Support\Lottery;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Pennant\Feature;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -43,6 +46,10 @@ class AppServiceProvider extends ServiceProvider
                 '[' .now() .'] Resolving: ' . get_class($object) . "\n",
                 FILE_APPEND
             );
+        });
+
+        Feature::define('api-v2', function(User $user) {
+            return Lottery::odds(1, 4);
         });
     }
 }

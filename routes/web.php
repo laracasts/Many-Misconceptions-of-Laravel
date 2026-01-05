@@ -4,10 +4,12 @@ use App\Demo\MagicDemo;
 use App\Domain\BillingCalculator;
 use App\Domain\Money;
 use App\Domain\PostStatus;
+use App\Events\OrderShipped;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ResolveLogController;
 use App\Http\Controllers\SecurityController;
 use App\Jobs\GenerateReport;
+use App\Models\Invoice;
 use App\Models\Report;
 use App\Services\ApiClient;
 use App\Services\Reports\PDF;
@@ -17,6 +19,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rules\Enum;
+use Laravel\Pennant\Feature;
 
 Route::get('/', function () {
     return view('welcome');
@@ -102,5 +105,28 @@ Route::middleware('throttle:5,1')
         Route::get('/xss', 'xss');
         Route::get('/hash/{valueToHash}', 'hash');
         Route::get('/inject', 'inject');
+});
+
+Route::get('/feature', function() {
+    if(Feature::active('api-v2')) {
+        return view('view2');
+    }
+
+    return view('view1');
+});
+
+Route::get('/ship', function() {
+    event(new OrderShipped(1));
+
+    return ['broadcasted' => true];
+});
+
+Route::get('/cast', function() {
+    $invoice = Invoice::create(['total_cents' => new Money(2500)]);
+
+    return [
+        'raw' => $invoice->getRawOriginal('total_cents'),
+        'formatted' => $invoice->total_cents->formatted(),
+    ];
 });
 
